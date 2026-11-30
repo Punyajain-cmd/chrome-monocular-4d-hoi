@@ -12,7 +12,7 @@ We recover metric 4D human-object interaction from monocular video by:
 ## Layout
 
 ```
-chrome/
+Nvidia-V2D-Challenge/
   chrome/           # Python package
   scripts/          # CLI entrypoints
   configs/default.yaml
@@ -27,24 +27,24 @@ chrome/
 Prefer **Python 3.10** for MediaPipe (3.14 often lacks wheels):
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 # Python 3.10 (recommended for Stage A)
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" -m pip install --user -r requirements.txt
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" -m pip install --user opencv-python-headless mediapipe matplotlib
+python -m pip install --user -r requirements.txt
+python -m pip install --user opencv-python-headless mediapipe matplotlib
 ```
 
-Track 1 data is expected at `D:\V2D_Challenge\video_to_data_challenge\track_1`.
+Track 1 data location is set by `track1_root` in `configs/default.yaml` (defaults to `D:/V2D_Challenge/video_to_data_challenge/track_1`; edit it for your machine).
 
 Pose model (already downloaded if present):
 
 ```
-D:\V2D_Challenge\chrome\models\pose_landmarker_lite.task
+models/pose_landmarker_lite.task
 ```
 
 ## Run: phase templates
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 python scripts\parse_tasks_to_phases.py
 ```
 
@@ -58,7 +58,7 @@ Writes:
 Align ordered phase templates to a frame-diff motion proxy (CPU, stride sampling):
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 # Priority episodes (hula 0/1/2 + iron 6)
 python scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3
 
@@ -77,9 +77,9 @@ Writes per episode:
 ## Run: Stage A pose + metric ruler
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 # Use Python 3.10 for mediapipe
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\run_stage_a_pose.py --episode 0 --stride 2
+python scripts\run_stage_a_pose.py --episode 0 --stride 2
 ```
 
 Writes under `outputs/init/episode_XXXXXX/`:
@@ -92,13 +92,13 @@ Writes under `outputs/init/episode_XXXXXX/`:
 Reuse joints without re-running pose:
 
 ```powershell
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\run_stage_a_pose.py --episode 0 --skip-pose
+python scripts\run_stage_a_pose.py --episode 0 --skip-pose
 ```
 
 ## Run: metric ruler synthetic demo
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 python scripts\run_metric_ruler_demo.py
 python scripts\run_metric_ruler_demo.py --episode 0
 ```
@@ -114,10 +114,10 @@ during grasp/manipulate/wear_through and low contact during approach/release;
 motion energy is a secondary signal. Falls back to motion-only if pose fails.
 
 ```powershell
-cd D:\V2D_Challenge\chrome
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3 --use-contact-proxy
+cd Nvidia-V2D-Challenge
+python scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3 --use-contact-proxy
 # Motion-only fallback:
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\align_phases_episode.py --episodes 0,1,2,6 --no-contact-proxy
+python scripts\align_phases_episode.py --episodes 0,1,2,6 --no-contact-proxy
 ```
 
 Also writes `episode_XXXXXX_contact.npz` next to the aligned JSON.
@@ -125,8 +125,8 @@ Also writes `episode_XXXXXX_contact.npz` next to the aligned JSON.
 ## Run: Stage A batch (Part C)
 
 ```powershell
-cd D:\V2D_Challenge\chrome
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\run_stage_a_pose_batch.py --episodes 0,1,2,3,6,7 --stride 2
+cd Nvidia-V2D-Challenge
+python scripts\run_stage_a_pose_batch.py --episodes 0,1,2,3,6,7 --stride 2
 ```
 
 Summary: `outputs/init/stage_a_batch_summary.json` (scale_factor per episode).
@@ -135,13 +135,13 @@ Summary: `outputs/init/stage_a_batch_summary.json` (scale_factor per episode).
 ## Setup extras (PyTorch + open-vocab detector)
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 # CUDA 12.4 wheel (RTX 4060). CPU torch is OK if this fails.
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" -m pip install --user transformers timm
-# HF weights cache on D: (avoid filling C:)
-$env:HF_HOME = "D:\V2D_Challenge\chrome\models\hf"
-$env:HUGGINGFACE_HUB_CACHE = "D:\V2D_Challenge\chrome\models\hf\hub"
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+python -m pip install --user transformers timm
+# keep the HF weights cache inside the repo
+$env:HF_HOME = "models\hf"
+$env:HUGGINGFACE_HUB_CACHE = "models\hf\hub"
 ```
 
 Object detector: **OWL-ViT base/patch32** (`google/owlvit-base-patch32`) via `transformers`,
@@ -156,9 +156,9 @@ Model paths:
 ## Run: contact-proxy alignment with OWL-ViT object proxy
 
 ```powershell
-cd D:\V2D_Challenge\chrome
-$env:HF_HOME = "D:\V2D_Challenge\chrome\models\hf"
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3 --use-contact-proxy
+cd Nvidia-V2D-Challenge
+$env:HF_HOME = "models\hf"
+python scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3 --use-contact-proxy
 ```
 
 ## Run: contact-conditioned 4D optimize (Adam)
@@ -170,12 +170,12 @@ Default loss weights (tuned so object accel does not rise while contact/penetrat
 - `w_data=1.0`, `w_accel_h=0.5`, `w_accel_o=0.5`, `w_contact=0.3`, `w_penetrate=0.5`
 
 ```powershell
-cd D:\V2D_Challenge\chrome
+cd Nvidia-V2D-Challenge
 # Single episode
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\run_optimize_4d.py --episode 0 --window 60 --n-iters 150
+python scripts\run_optimize_4d.py --episode 0 --window 60 --n-iters 150
 
 # Batch (episodes with Stage A init)
-& "C:\Users\Advait\AppData\Local\Programs\Python\Python310\python.exe" scripts\run_optimize_4d_batch.py --episodes 0,1,2,3,6,7 --n-iters 150
+python scripts\run_optimize_4d_batch.py --episodes 0,1,2,3,6,7 --n-iters 150
 ```
 
 Writes:
@@ -184,6 +184,15 @@ Writes:
 - `outputs/optimize/summary.json` (batch table: accel before/after, total loss, backend)
 
 
+
+## Tests
+
+```bash
+pip install -e . torch trimesh pytest
+python -m pytest -q tests
+```
+
+Some export tests skip unless `trimesh` and the MHR model weights are present.
 
 ## Reproduce (NVIDIA V2D Track 1)
 
