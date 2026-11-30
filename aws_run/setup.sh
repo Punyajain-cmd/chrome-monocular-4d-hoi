@@ -4,7 +4,7 @@ set -euo pipefail
 cd ~/v2d
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 [ -d sam-3d-body ] || git clone -q https://github.com/facebookresearch/sam-3d-body.git && git -C sam-3d-body checkout -q b5c765a0d89d789985e186d396315e7590887b94
-[ -d chrome ] || git clone -q https://github.com/Punyajain-cmd/Nvidia-V2D-Challenge.git chrome || true
+[ -d chrome ] || git clone -q https://github.com/Punyajain-cmd/chrome-monocular-4d-hoi.git chrome || true
 if [ ! -x venv/bin/python ]; then
   if [ -x /opt/pytorch/bin/python ]; then   # DLAMI ships torch 2.7 + CUDA; reuse it
     /opt/pytorch/bin/python -m venv --system-site-packages venv

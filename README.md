@@ -12,7 +12,7 @@ We recover metric 4D human-object interaction from monocular video by:
 ## Layout
 
 ```
-Nvidia-V2D-Challenge/
+chrome-monocular-4d-hoi/
   chrome/           # Python package
   scripts/          # CLI entrypoints
   configs/default.yaml
@@ -27,7 +27,7 @@ Nvidia-V2D-Challenge/
 Prefer **Python 3.10** for MediaPipe (3.14 often lacks wheels):
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 # Python 3.10 (recommended for Stage A)
 python -m pip install --user -r requirements.txt
 python -m pip install --user opencv-python-headless mediapipe matplotlib
@@ -44,7 +44,7 @@ models/pose_landmarker_lite.task
 ## Run: phase templates
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 python scripts\parse_tasks_to_phases.py
 ```
 
@@ -58,7 +58,7 @@ Writes:
 Align ordered phase templates to a frame-diff motion proxy (CPU, stride sampling):
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 # Priority episodes (hula 0/1/2 + iron 6)
 python scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3
 
@@ -77,7 +77,7 @@ Writes per episode:
 ## Run: Stage A pose + metric ruler
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 # Use Python 3.10 for mediapipe
 python scripts\run_stage_a_pose.py --episode 0 --stride 2
 ```
@@ -98,7 +98,7 @@ python scripts\run_stage_a_pose.py --episode 0 --skip-pose
 ## Run: metric ruler synthetic demo
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 python scripts\run_metric_ruler_demo.py
 python scripts\run_metric_ruler_demo.py --episode 0
 ```
@@ -114,7 +114,7 @@ during grasp/manipulate/wear_through and low contact during approach/release;
 motion energy is a secondary signal. Falls back to motion-only if pose fails.
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 python scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3 --use-contact-proxy
 # Motion-only fallback:
 python scripts\align_phases_episode.py --episodes 0,1,2,6 --no-contact-proxy
@@ -125,7 +125,7 @@ Also writes `episode_XXXXXX_contact.npz` next to the aligned JSON.
 ## Run: Stage A batch (Part C)
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 python scripts\run_stage_a_pose_batch.py --episodes 0,1,2,3,6,7 --stride 2
 ```
 
@@ -135,7 +135,7 @@ Summary: `outputs/init/stage_a_batch_summary.json` (scale_factor per episode).
 ## Setup extras (PyTorch + open-vocab detector)
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 # CUDA 12.4 wheel (RTX 4060). CPU torch is OK if this fails.
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 python -m pip install --user transformers timm
@@ -156,7 +156,7 @@ Model paths:
 ## Run: contact-proxy alignment with OWL-ViT object proxy
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 $env:HF_HOME = "models\hf"
 python scripts\align_phases_episode.py --episodes 0,1,2,6 --stride 3 --use-contact-proxy
 ```
@@ -170,7 +170,7 @@ Default loss weights (tuned so object accel does not rise while contact/penetrat
 - `w_data=1.0`, `w_accel_h=0.5`, `w_accel_o=0.5`, `w_contact=0.3`, `w_penetrate=0.5`
 
 ```powershell
-cd Nvidia-V2D-Challenge
+cd chrome-monocular-4d-hoi
 # Single episode
 python scripts\run_optimize_4d.py --episode 0 --window 60 --n-iters 150
 
@@ -204,7 +204,7 @@ Some export tests skip unless `trimesh` and the MHR model weights are present.
 4. One command, video -> Parquet:
 
 ```powershell
-.\run_track1.ps1 -Commit https://github.com/Punyajain-cmd/Nvidia-V2D-Challenge/commit/<sha>
+.\run_track1.ps1 -Commit https://github.com/Punyajain-cmd/chrome-monocular-4d-hoi/commit/<sha>
 ```
 
 Output: `outputs/track1_submission.parquet`. License: Apache-2.0.
